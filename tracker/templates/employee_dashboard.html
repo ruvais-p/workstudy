@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Employee Dashboard - Timesheet Entry</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Add Chart.js library -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Add Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-color: #3498db;
+      --primary-light: #ebf5fb;
+      --secondary-color: #2c3e50;
+      --success-color: #27ae60;
+      --success-light: #eafaf1;
+      --warning-color: #f39c12;
+      --warning-light: #fef5e7;
+      --danger-color: #e74c3c;
+      --danger-light: #fdedec;
+      --light-gray: #f8f9fa;
+      --medium-gray: #e9ecef;
+      --dark-gray: #6c757d;
+      --text-color: #2d3436;
+      --text-light: #7f8c8d;
+      --white: #ffffff;
+      --shadow: 0 4px 6px rgba(0,0,0,0.07);
+      --shadow-hover: 0 10px 15px rgba(0,0,0,0.1);
+      --border-radius: 12px;
+      --border-radius-sm: 8px;
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f2f5;
+      margin: 0;
+      padding: 1rem;
+      color: var(--text-color);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: var(--white);
+      padding: 2rem;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--medium-gray);
+    }
+
+    .page-header h2 {
+      color: var(--secondary-color);
+      font-weight: 600;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .page-header h2 i {
+      color: var(--primary-color);
+    }
+
+    .employee-info {
+      background: linear-gradient(135deg, var(--primary-light) 0%, var(--light-gray) 100%);
+      padding: 1.5rem;
+      border-radius: var(--border-radius);
+      margin-bottom: 2rem;
+      border-left: 4px solid var(--primary-color);
+    }
+
+    .employee-info h3 {
+      margin-bottom: 1rem;
+      color: var(--secondary-color);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .employee-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .info-label {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      margin-bottom: 0.25rem;
+    }
+
+    .info-value {
+      font-weight: 500;
+      color: var(--secondary-color);
+    }
+
+    .timesheet-form {
+      margin-bottom: 2rem;
+      background: var(--white);
+      padding: 1.5rem;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--medium-gray);
+    }
+
+    .timesheet-form h3 {
+      color: var(--secondary-color);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.75rem;
+      font-weight: 500;
+      color: var(--secondary-color);
+    }
+
+    input[type="date"],
+    input[type="number"] {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--medium-gray);
+      border-radius: var(--border-radius-sm);
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+
+    input[type="date"]:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+
+    .duties-container {
+      margin: 1.5rem 0;
+    }
+
+    .duty-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding: 1rem;
+      background: var(--light-gray);
+      border-radius: var(--border-radius-sm);
+      border: 1px solid var(--medium-gray);
+      transition: var(--transition);
+    }
+
+    .duty-row:hover {
+      background: var(--primary-light);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .duty-name {
+      flex: 1;
+      font-weight: 500;
+      color: var(--secondary-color);
+    }
+
+    .duty-hours {
+      width: 120px;
+    }
+
+    button[type="submit"] {
+      padding: 0.85rem 1.75rem;
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: var(--border-radius-sm);
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    button[type="submit"]:hover {
+      background-color: #2980b9;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .timesheet-card {
+      background: var(--white);
+      padding: 1.5rem;
+      border-radius: var(--border-radius-sm);
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--medium-gray);
+      transition: var(--transition);
+    }
+
+    .timesheet-card:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    .timesheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--medium-gray);
+    }
+
+    .timesheet-date {
+      font-weight: bold;
+      color: var(--secondary-color);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .timesheet-status {
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .timesheet-status.open { background-color: var(--primary-light); color: #1976d2; }
+    .timesheet-status.submitted { background-color: var(--warning-light); color: #f57c00; }
+    .timesheet-status.approved { background-color: var(--success-light); color: #388e3c; }
+    .timesheet-status.rework { background-color: var(--warning-light); color: #f9a825; }
+    .timesheet-status.rejected { background-color: var(--danger-light); color: #d32f2f; }
+
+    .timesheet-entry {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--medium-gray);
+    }
+
+    .timesheet-entry:last-child {
+      border-bottom: none;
+    }
+
+    .timesheet-remark {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--medium-gray);
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+
+    .timesheet-remark strong {
+      color: var(--secondary-color);
+    }
+
+    .logout-link {
+      margin-top: 2rem;
+      text-align: right;
+    }
+
+    .logout-link a {
+      text-decoration: none;
+      color: var(--danger-color);
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--border-radius-sm);
+      transition: var(--transition);
+    }
+
+    .logout-link a:hover {
+      background-color: var(--danger-light);
+      text-decoration: none;
+    }
+
+    .charts-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin: 3rem 0;
+    }
+    
+    .chart-wrapper {
+      background: var(--white);
+      padding: 1.5rem;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--medium-gray);
+    }
+    
+    .chart-title {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      color: var(--secondary-color);
+      font-weight: 600;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    
+    .no-data-message {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-light);
+      font-style: italic;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .no-data-message i {
+      font-size: 2.5rem;
+      opacity: 0.5;
+    }
+
+    .section-header {
+      margin: 2.5rem 0 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--medium-gray);
+      color: var(--secondary-color);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-light);
+      background: var(--light-gray);
+      border-radius: var(--border-radius-sm);
+      margin: 1rem 0;
+    }
+
+    .empty-state i {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 0.5rem;
+      }
+      
+      .container {
+        padding: 1.5rem;
+      }
+      
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+      
+      .employee-info-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .duty-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+      
+      .duty-hours {
+        width: 100%;
+      }
+      
+      .charts-container {
+        grid-template-columns: 1fr;
+      }
+      
+      .timesheet-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--light-gray);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--dark-gray);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7f8c8d;
+    }
+
+    /* Animation for new elements */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .timesheet-card {
+      animation: fadeIn 0.4s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="page-header">
+      <h2><i class="fas fa-tachometer-alt"></i> Employee Dashboard</h2>
+      <div class="logout-link">
+        <a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </div>
+    </div>
+    
+    <div class="employee-info">
+      <h3><i class="fas fa-user-circle"></i> Employee Information</h3>
+      <div class="employee-info-grid">
+        <div class="info-item">
+          <span class="info-label">Name</span>
+          <span class="info-value">{{ employee.user.username }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Employee ID</span>
+          <span class="info-value">{{ employee.employee_id }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Department</span>
+          <span class="info-value">{{ employee.department }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Sub-Department</span>
+          <span class="info-value">{{ employee.sub_department|default:"Not specified" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Allocated Post</span>
+          <span class="info-value">{{ employee.allocated_post.post_name }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="timesheet-form">
+      <h3><i class="fas fa-plus-circle"></i> New Timesheet Entry</h3>
+      <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+          <label for="id_date"><i class="fas fa-calendar-day"></i> Date</label>
+          <input type="date" name="date" id="id_date" required>
+        </div>
+        
+        <div class="duties-container">
+          <h4><i class="fas fa-tasks"></i> Your Duties</h4>
+          {% for duty in employee.duties.all %}
+          <div class="duty-row">
+            <div class="duty-name">{{ duty.duty_name.name }}</div>
+            <div class="duty-hours">
+              <input type="number" name="duty_{{ duty.id }}" 
+                     step="0.25" min="0" placeholder="0.00" 
+                     value="0.00">
+            </div>
+          </div>
+          {% empty %}
+          <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <p>No duties assigned to you yet.</p>
+            <p>Please contact your department head.</p>
+          </div>
+          {% endfor %}
+        </div>
+        
+        {% if employee.duties.all %}
+        <button type="submit"><i class="fas fa-paper-plane"></i> Submit Timesheet</button>
+        {% endif %}
+      </form>
+    </div>
+
+    <div class="section-header">
+      <h3><i class="fas fa-history"></i> Your Previous Timesheets</h3>
+    </div>
+    
+    {% for timesheet in previous_timesheets %}
+    <div class="timesheet-card">
+      <div class="timesheet-header">
+        <div class="timesheet-date"><i class="fas fa-calendar"></i> {{ timesheet.date }}</div>
+        <div class="timesheet-status {{ timesheet.status|lower }}"><i class="fas fa-circle"></i> {{ timesheet.status }}</div>
+      </div>
+      
+      {% for entry in timesheet.entries.all %}
+      <div class="timesheet-entry">
+        <div>{{ entry.duty.duty_name.name }}</div>
+        <div>{{ entry.hours }} hours</div>
+      </div>
+      {% endfor %}
+      
+      {% if timesheet.department_head_remark %}
+      <div class="timesheet-remark">
+        <strong><i class="fas fa-comment"></i> Remark:</strong> {{ timesheet.department_head_remark }}
+      </div>
+      {% endif %}
+    </div>
+    {% empty %}
+    <div class="empty-state">
+      <i class="fas fa-file-invoice"></i>
+      <p>No previous timesheets found.</p>
+    </div>
+    {% endfor %}
+
+    <!-- Charts Section at the end of the page -->
+    <div class="section-header">
+      <h3><i class="fas fa-chart-bar"></i> Work Analytics</h3>
+    </div>
+    
+    {% if duty_hours_data or monthly_hours_data %}
+    <div class="charts-container">
+      <!-- Pie Chart for Duty Hours -->
+      {% if duty_hours_data %}
+      <div class="chart-wrapper">
+        <h4 class="chart-title"><i class="fas fa-chart-pie"></i> Hours by Duty</h4>
+        <canvas id="dutyHoursChart"></canvas>
+      </div>
+      {% else %}
+      <div class="chart-wrapper">
+        <div class="no-data-message">
+          <i class="fas fa-chart-pie"></i>
+          <p>No duty hours data available</p>
+        </div>
+      </div>
+      {% endif %}
+      
+      <!-- Bar Chart for Monthly Hours -->
+      {% if monthly_hours_data %}
+      <div class="chart-wrapper">
+        <h4 class="chart-title"><i class="fas fa-chart-line"></i> Monthly Hours</h4>
+        <canvas id="monthlyHoursChart"></canvas>
+      </div>
+      {% else %}
+      <div class="chart-wrapper">
+        <div class="no-data-message">
+          <i class="fas fa-chart-line"></i>
+          <p>No monthly hours data available</p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="no-data-message">
+      <i class="fas fa-chart-bar"></i>
+      <p>No analytics data available yet.</p>
+      <p>Submit and get timesheets approved to see your work patterns.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <script>
+    // Set today's date as default
+    document.addEventListener('DOMContentLoaded', function() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('id_date').value = today;
+      
+      // Create charts if data exists
+      {% if duty_hours_data %}
+      createDutyHoursChart();
+      {% endif %}
+      
+      {% if monthly_hours_data %}
+      createMonthlyHoursChart();
+      {% endif %}
+      
+      // Add input validation for duty hours
+      const hourInputs = document.querySelectorAll('input[type="number"]');
+      hourInputs.forEach(input => {
+        input.addEventListener('change', function() {
+          if (this.value < 0) this.value = 0;
+          if (this.value > 24) this.value = 24;
+        });
+      });
+    });
+    
+    // Function to create duty hours pie chart
+    function createDutyHoursChart() {
+      const ctx = document.getElementById('dutyHoursChart').getContext('2d');
+      
+      // Prepare data from Django template
+      const dutyData = [
+        {% for item in duty_hours_data %}
+        {
+          duty: '{{ item.duty }}',
+          hours: {{ item.hours }}
+        },
+        {% endfor %}
+      ];
+      
+      // Extract labels and data
+      const labels = dutyData.map(item => item.duty);
+      const data = dutyData.map(item => item.hours);
+      
+      // Generate colors
+      const backgroundColors = [
+        '#3498db', '#2ecc71', '#e74c3c', '#f39c12', '#9b59b6',
+        '#1abc9c', '#34495e', '#e67e22', '#95a5a6', '#f1c40f',
+        '#6f42c1', '#fd7e14', '#20c997', '#e83e8c', '#6c757d'
+      ];
+      
+      new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: data,
+            backgroundColor: backgroundColors.slice(0, labels.length),
+            borderWidth: 1,
+            hoverOffset: 15
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: {
+                padding: 20,
+                usePointStyle: true,
+                pointStyle: 'circle',
+                font: {
+                  size: 12
+                }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const label = context.label || '';
+                  const value = context.raw || 0;
+                  const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                  const percentage = Math.round((value / total) * 100);
+                  return `${label}: ${value} hours (${percentage}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+    
+    // Function to create monthly hours bar chart
+    function createMonthlyHoursChart() {
+      const ctx = document.getElementById('monthlyHoursChart').getContext('2d');
+      
+      // Prepare data from Django template
+      const monthlyData = {
+        {% for month, hours in monthly_hours_data.items %}
+        '{{ month }}': {{ hours }},
+        {% endfor %}
+      };
+      
+      // Extract labels and data
+      const labels = Object.keys(monthlyData);
+      const data = Object.values(monthlyData);
+      
+      // Format labels to be more readable (e.g., "Jan 2023")
+      const formattedLabels = labels.map(label => {
+        const [year, month] = label.split('-');
+        const date = new Date(year, month - 1);
+        return date.toLocaleString('default', { month: 'short' }) + ' ' + year;
+      });
+      
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: formattedLabels,
+          datasets: [{
+            label: 'Hours Worked',
+            data: data,
+            backgroundColor: '#3498db',
+            hoverBackgroundColor: '#2980b9',
+            borderWidth: 0,
+            borderRadius: 6,
+            borderSkipped: false,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: 'Hours',
+                color: '#6c757d'
+              },
+              grid: {
+                display: true,
+                drawBorder: false,
+                color: 'rgba(0, 0, 0, 0.05)'
+              },
+              ticks: {
+                color: '#6c757d'
+              }
+            },
+            x: {
+              title: {
+                display: true,
+                text: 'Month',
+                color: '#6c757d'
+              },
+              grid: {
+                display: false
+              },
+              ticks: {
+                color: '#6c757d'
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              titleColor: '#fff',
+              bodyColor: '#fff',
+              borderColor: '#3498db',
+              borderWidth: 1,
+              callbacks: {
+                label: function(context) {
+                  return `Hours: ${context.raw}`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

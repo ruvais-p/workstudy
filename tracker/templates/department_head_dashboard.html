@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ department }} Department - Head Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-color: #3498db;
+      --primary-light: #ebf5fb;
+      --secondary-color: #2c3e50;
+      --success-color: #27ae60;
+      --success-light: #eafaf1;
+      --warning-color: #f39c12;
+      --warning-light: #fef5e7;
+      --danger-color: #e74c3c;
+      --danger-light: #fdedec;
+      --light-gray: #f8f9fa;
+      --medium-gray: #e9ecef;
+      --dark-gray: #6c757d;
+      --text-color: #2d3436;
+      --text-light: #7f8c8d;
+      --white: #ffffff;
+      --shadow: 0 4px 6px rgba(0,0,0,0.07);
+      --shadow-hover: 0 10px 15px rgba(0,0,0,0.1);
+      --border-radius: 12px;
+      --border-radius-sm: 8px;
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      margin: 0;
+      padding: 1rem;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f2f5;
+      color: var(--text-color);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background-color: var(--white);
+      padding: 1.5rem;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: minmax(250px, 300px) minmax(300px, 1fr) minmax(250px, 300px);
+      gap: 1.5rem;
+    }
+
+    .header-info {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+      color: white;
+      padding: 1.5rem;
+      border-radius: var(--border-radius);
+      margin-bottom: 1.5rem;
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .header-info h2 {
+      margin: 0;
+      font-weight: 600;
+      font-size: 1.8rem;
+    }
+
+    .header-info p {
+      margin: 0.5rem 0;
+      opacity: 0.9;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .user-avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .panel {
+      background-color: var(--white);
+      padding: 1.25rem;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      height: calc(100vh - 200px);
+      overflow-y: auto;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--medium-gray);
+    }
+
+    .panel-header h3 {
+      margin: 0;
+      color: var(--secondary-color);
+      font-weight: 600;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 1rem;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.75rem 1rem 0.75rem 2.5rem;
+      border: 1px solid var(--medium-gray);
+      border-radius: var(--border-radius-sm);
+      font-size: 0.9rem;
+      transition: var(--transition);
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--dark-gray);
+    }
+
+    .employee-item {
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      background-color: var(--white);
+      border-radius: var(--border-radius-sm);
+      border: 1px solid var(--medium-gray);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .employee-item:hover {
+      background-color: var(--primary-light);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .employee-item.active {
+      background-color: var(--primary-light);
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+    }
+
+    .employee-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary-color);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .employee-details {
+      flex: 1;
+    }
+
+    .employee-details strong {
+      display: block;
+      margin-bottom: 0.25rem;
+      color: var(--secondary-color);
+    }
+
+    .employee-details small {
+      color: var(--text-light);
+      font-size: 0.8rem;
+    }
+
+    .timesheet-card {
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      background-color: var(--white);
+      border-radius: var(--border-radius-sm);
+      border: 1px solid var(--medium-gray);
+      transition: var(--transition);
+    }
+
+    .timesheet-card:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    .timesheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .timesheet-header strong {
+      font-size: 1rem;
+      color: var(--secondary-color);
+    }
+
+    .timesheet-details {
+      margin-top: 0.75rem;
+    }
+
+    .duty-entry {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--medium-gray);
+    }
+
+    .duty-entry:last-child {
+      border-bottom: none;
+    }
+
+    .status {
+      padding: 0.35rem 0.9rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-transform: capitalize;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .status.open { background-color: var(--primary-light); color: #1976d2; }
+    .status.submitted { background-color: var(--warning-light); color: #f57c00; }
+    .status.approved { background-color: var(--success-light); color: #388e3c; }
+    .status.rework { background-color: var(--warning-light); color: #f9a825; }
+    .status.rejected { background-color: var(--danger-light); color: #d32f2f; }
+
+    .action-form {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--medium-gray);
+    }
+
+    .form-section {
+      margin-bottom: 1.5rem;
+      padding: 1.25rem;
+      background: var(--light-gray);
+      border-radius: var(--border-radius-sm);
+      border: 1px solid var(--medium-gray);
+    }
+
+    .form-section h4 {
+      margin-top: 0;
+      margin-bottom: 1rem;
+      color: var(--secondary-color);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-section h4 i {
+      font-size: 1.1rem;
+    }
+
+    select, input[type="text"], textarea, button {
+      padding: 0.75rem;
+      font-size: 0.9rem;
+      border-radius: var(--border-radius-sm);
+      border: 1px solid var(--medium-gray);
+      width: 100%;
+      margin-bottom: 0.75rem;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+
+    select:focus, input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    button {
+      background-color: var(--primary-color);
+      color: var(--white);
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+      font-weight: 500;
+      padding: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    button:hover {
+      background-color: #2980b9;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .post-duty-item {
+      margin-bottom: 1rem;
+      background: var(--white);
+      padding: 1rem;
+      border-radius: var(--border-radius-sm);
+      border: 1px solid var(--medium-gray);
+    }
+
+    .duty-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      padding: 0.75rem;
+      background: var(--light-gray);
+      border-radius: var(--border-radius-sm);
+    }
+
+    .remove-duty-btn {
+      background-color: var(--danger-color);
+      color: white;
+      border: none;
+      padding: 0.4rem 0.75rem;
+      border-radius: var(--border-radius-sm);
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .remove-duty-btn:hover {
+      background-color: #c0392b;
+      transform: translateY(-1px);
+    }
+
+    .logout-link {
+      margin-top: 1.5rem;
+      text-align: right;
+      grid-column: 1 / -1;
+    }
+
+    .logout-link a {
+      color: var(--danger-color);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--border-radius-sm);
+    }
+
+    .logout-link a:hover {
+      background-color: var(--danger-light);
+      text-decoration: none;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat-card {
+      background: var(--white);
+      padding: 1.25rem;
+      border-radius: var(--border-radius-sm);
+      border: 1px solid var(--medium-gray);
+      text-align: center;
+      transition: var(--transition);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .stat-card h5 {
+      margin: 0 0 0.5rem;
+      color: var(--text-light);
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .stat-card p {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--primary-color);
+    }
+
+    .employee-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .employee-selector select {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    /* Multiple select styling */
+    select[multiple] {
+      min-height: 120px;
+      padding: 0.5rem;
+    }
+
+    select[multiple] option {
+      padding: 0.5rem 0.75rem;
+      margin-bottom: 0.25rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    select[multiple] option:hover {
+      background-color: var(--primary-light);
+    }
+
+    select[multiple] option:checked {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    /* Chart styling */
+    .charts-section {
+      margin-top: 2rem;
+      padding: 1.5rem;
+      background-color: var(--white);
+      border-radius: var(--border-radius-sm);
+      border: 1px solid var(--medium-gray);
+    }
+
+    .charts-section h4 {
+      margin-top: 0;
+      margin-bottom: 1.5rem;
+      color: var(--secondary-color);
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 300px;
+      background: var(--light-gray);
+      border-radius: var(--border-radius-sm);
+      padding: 1rem;
+    }
+
+    .chart-title {
+      text-align: center;
+      font-weight: 600;
+      color: var(--secondary-color);
+      margin-bottom: 1rem;
+      font-size: 1rem;
+    }
+
+    .no-data-message {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: var(--text-light);
+      font-style: italic;
+    }
+
+    /* Tabs for mobile view */
+    .mobile-tabs {
+      display: none;
+      position: sticky;
+      bottom: 0;
+      background: white;
+      padding: 1rem;
+      border-top: 1px solid var(--medium-gray);
+      z-index: 100;
+    }
+
+    .tab-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+
+    .tab-button {
+      padding: 0.75rem;
+      background: var(--light-gray);
+      border: none;
+      border-radius: var(--border-radius-sm);
+      text-align: center;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .tab-button.active {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    /* Mobile responsiveness */
+    @media (max-width: 1024px) {
+      .container {
+        grid-template-columns: 1fr 1fr;
+      }
+      
+      .panel {
+        height: auto;
+        max-height: 500px;
+      }
+
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 0.5rem;
+      }
+      
+      .container {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+        gap: 1rem;
+      }
+      
+      .panel {
+        max-height: none;
+        height: auto;
+        display: none;
+      }
+
+      .panel.active {
+        display: block;
+      }
+
+      .header-info {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1.25rem;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .employee-selector {
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .employee-selector select {
+        width: 100%;
+      }
+
+      .charts-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+
+      .chart-container {
+        height: 250px;
+      }
+
+      .mobile-tabs {
+        display: block;
+      }
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--light-gray);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--dark-gray);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7f8c8d;
+    }
+
+    /* Empty state styling */
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-light);
+    }
+
+    .empty-state i {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    .empty-state p {
+      margin: 0.5rem 0;
+    }
+
+    /* Badge for notifications */
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border-radius: 10px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: var(--danger-color);
+      color: white;
+      margin-left: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-info">
+      <div>
+        <h2><i class="fas fa-chart-line"></i> Department Head Dashboard</h2>
+        <p><strong>Department:</strong> {{ department }} | <strong>Sub-Department:</strong> {{ sub_department }}</p>
+      </div>
+      <div class="user-info">
+        <div class="user-avatar">
+          <i class="fas fa-user-tie"></i>
+        </div>
+        <div>
+          <p style="margin: 0;"><strong>Welcome:</strong> {{ dept_head.user.username }}</p>
+          <small>Department Head</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Left Panel - Employee List -->
+    <div class="panel" id="employees-panel">
+      <div class="panel-header">
+        <h3><i class="fas fa-users"></i> Department Employees</h3>
+        <span class="badge">{{ department_employees|length }}</span>
+      </div>
+      
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search employees..." id="employee-search">
+      </div>
+      
+      {% for emp in department_employees %}
+      <div class="employee-item {% if selected_employee and selected_employee.id == emp.id %}active{% endif %}" 
+           onclick="window.location='?employee_id={{ emp.employee_id }}'">
+        <div class="employee-avatar">
+          {{ emp.user.username|first|upper }}
+        </div>
+        <div class="employee-details">
+          <strong>{{ emp.user.username }}</strong>
+          <div>
+            <small>ID: {{ emp.employee_id }}</small><br>
+            <small>Post: {{ emp.allocated_post.post_name.name|default:"Not assigned" }}</small>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty-state">
+        <i class="fas fa-user-slash"></i>
+        <p>No employees in your department</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Middle Panel - Timesheets -->
+    <div class="panel active" id="timesheets-panel">
+      {% if selected_employee %}
+      <div style="margin-bottom: 1.5rem;">
+        <div class="panel-header">
+          <h3><i class="fas fa-calendar-alt"></i> {{ selected_employee.user.username }}'s Timesheets</h3>
+        </div>
+        <div class="employee-selector">
+          <form method="post" style="flex: 1; display: flex; gap: 0.5rem;">
+            {% csrf_token %}
+            <input type="hidden" name="employee_id" value="{{ selected_employee.employee_id }}">
+            <select name="allocated_post" style="flex: 1;">
+              {% for post in department_posts %}
+                <option value="{{ post.id }}" {% if selected_employee.allocated_post and selected_employee.allocated_post.id == post.id %}selected{% endif %}>
+                  {{ post.post_name.name }}
+                </option>
+              {% endfor %}
+            </select>
+            <button type="submit"><i class="fas fa-sync-alt"></i> Update Post</button>
+          </form>
+        </div>
+      </div>
+      
+      <!-- Display assigned duties for the selected employee -->
+      <div style="margin-bottom: 1.5rem;">
+        <h4><i class="fas fa-tasks"></i> Assigned Duties</h4>
+        {% if selected_employee.duties.all %}
+          <ul style="padding-left: 0; list-style: none; margin: 0;">
+            {% for duty in selected_employee.duties.all %}
+            <li class="duty-item">
+              <span>{{ duty.duty_name.name }}</span>
+              <form method="post" style="display: inline;">
+                {% csrf_token %}
+                <input type="hidden" name="remove_duty_id" value="{{ duty.id }}">
+                <button type="submit" class="remove-duty-btn"><i class="fas fa-times"></i> Remove</button>
+              </form>
+            </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty-state" style="padding: 1rem;">
+            <i class="fas fa-inbox"></i>
+            <p>No duties assigned yet</p>
+          </div>
+        {% endif %}
+      </div>
+      
+      {% if employee_timesheets %}
+        {% for ts in employee_timesheets %}
+        <div class="timesheet-card">
+          <div class="timesheet-header">
+            <strong><i class="fas fa-calendar-day"></i> {{ ts.date }}</strong>
+            <span class="status {{ ts.status|lower }}"><i class="fas fa-circle"></i> {{ ts.status }}</span>
+          </div>
+          
+          <div class="timesheet-details">
+            {% for entry in ts.entries.all %}
+            <div class="duty-entry">
+              <span>{{ entry.duty.duty_name.name }}</span>
+              <span>{{ entry.hours }} hours</span>
+            </div>
+            {% endfor %}
+            
+            {% if ts.department_head_remark %}
+            <div style="margin-top: 0.75rem; padding: 0.75rem; background: var(--light-gray); border-radius: 5px; font-size: 0.9rem;">
+              <strong><i class="fas fa-comment"></i> Your Remark:</strong> {{ ts.department_head_remark }}
+            </div>
+            {% endif %}
+          </div>
+          
+          <form method="post" class="action-form">
+            {% csrf_token %}
+            <input type="hidden" name="ts_id" value="{{ ts.id }}">
+            <select name="action" required>
+              <option value="">Select Action</option>
+              <option value="Approved" {% if ts.status == "Approved" %}selected{% endif %}>Approve</option>
+              <option value="Rejected" {% if ts.status == "Rejected" %}selected{% endif %}>Reject</option>
+              <option value="Rework" {% if ts.status == "Rework" %}selected{% endif %}>Request Rework</option>
+            </select>
+            <textarea name="department_head_remark" placeholder="Add remark (required for Rejected/Rework)">{{ ts.department_head_remark|default_if_none:'' }}</textarea>
+            <button type="submit"><i class="fas fa-paper-plane"></i> Update Status</button>
+          </form>
+        </div>
+        {% endfor %}
+
+        <!-- Charts Section -->
+        <div class="charts-section">
+          <h4><i class="fas fa-chart-bar"></i> {{ selected_employee.user.username }}'s Work Analytics</h4>
+          <div class="charts-grid">
+            <!-- Duty Hours Distribution Chart -->
+            <div class="chart-container">
+              <div class="chart-title">Total Hours by Duty</div>
+              {% if duty_hours_data %}
+                <canvas id="dutyHoursChart"></canvas>
+              {% else %}
+                <div class="no-data-message">No approved timesheets data available</div>
+              {% endif %}
+            </div>
+
+            <!-- Monthly Hours Trend Chart -->
+            <div class="chart-container">
+              <div class="chart-title">Monthly Hours Trend</div>
+              {% if monthly_hours_data %}
+                <canvas id="monthlyHoursChart"></canvas>
+              {% else %}
+                <div class="no-data-message">No monthly data available</div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+      {% else %}
+        <div class="empty-state">
+          <i class="fas fa-file-invoice"></i>
+          <p>No timesheets found for this employee.</p>
+        </div>
+      {% endif %}
+      {% else %}
+        <div class="empty-state">
+          <i class="fas fa-user-check"></i>
+          <h3>Select an employee to view timesheets</h3>
+          <p>Click on an employee from the list to view and manage their timesheets</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Right Panel - Posts & Duties Management -->
+    <div class="panel" id="management-panel">
+      <div class="panel-header">
+        <h3><i class="fas fa-cogs"></i> Manage Posts & Duties</h3>
+      </div>
+      
+      <div class="form-section">
+        <h4><i class="fas fa-plus-circle"></i> Create New Post</h4>
+        <form method="post">
+          {% csrf_token %}
+          <select name="new_post_name" required>
+            <option value="">Select Post Name</option>
+            {% for post_name in post_names %}
+              <option value="{{ post_name.id }}">{{ post_name.name }}</option>
+            {% endfor %}
+          </select>
+          <textarea name="new_post_description" placeholder="Description (optional)"></textarea>
+          <button type="submit"><i class="fas fa-save"></i> Create Post</button>
+        </form>
+      </div>
+      
+      <div class="form-section">
+        <h4><i class="fas fa-user-tag"></i> Assign Duties to Employee</h4>
+        <form method="post">
+          {% csrf_token %}
+          <select name="assign_duty_employee" required>
+            <option value="">Select Employee</option>
+            {% for emp in department_employees %}
+              <option value="{{ emp.employee_id }}">{{ emp.user.username }}</option>
+            {% endfor %}
+          </select>
+          
+          <div style="margin-bottom: 0.75rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Select Duties (multiple selection):</label>
+            <select name="assign_duty_names" multiple size="5" style="height: auto; min-height: 120px;">
+              {% for duty_name in duty_names %}
+                <option value="{{ duty_name.id }}">{{ duty_name.name }}</option>
+              {% endfor %}
+            </select>
+            <small style="color: var(--text-light); font-size: 0.8rem;">
+              Hold Ctrl/Cmd to select multiple duties
+            </small>
+          </div>
+          
+          <textarea name="assign_duty_description" placeholder="Description (applies to all selected duties)"></textarea>
+          <button type="submit"><i class="fas fa-tasks"></i> Assign Selected Duties</button>
+        </form>
+      </div>
+
+      <div class="form-section">
+        <h4><i class="fas fa-user-plus"></i> Create New Employee</h4>
+        <form method="post">
+          {% csrf_token %}
+          <input type="text" name="new_employee_id" placeholder="Employee ID" required>
+          <input type="text" name="new_employee_username" placeholder="Username" required>
+          <select name="new_employee_post" required>
+            <option value="">Select Post</option>
+            {% for post in department_posts %}
+              <option value="{{ post.id }}">{{ post.post_name.name }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit"><i class="fas fa-user-plus"></i> Create Employee</button>
+        </form>
+      </div>
+      
+      <div class="form-section">
+        <h4><i class="fas fa-chart-pie"></i> Department Statistics</h4>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h5>Pending Timesheets</h5>
+            <p>{{ pending_timesheets.count }}</p>
+          </div>
+          <div class="stat-card">
+            <h5>Approved Timesheets</h5>
+            <p>{{ approved_timesheets.count }}</p>
+          </div>
+          <div class="stat-card">
+            <h5>Total Employees</h5>
+            <p>{{ department_employees|length }}</p>
+          </div>
+          <div class="stat-card">
+            <h5>Active Duties</h5>
+            <p>{{ duty_names|length }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="logout-link">
+      <a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <!-- Mobile tabs for navigation -->
+    <div class="mobile-tabs">
+      <div class="tab-buttons">
+        <button class="tab-button active" data-tab="timesheets-panel">
+          <i class="fas fa-calendar-alt"></i> Timesheets
+        </button>
+        <button class="tab-button" data-tab="employees-panel">
+          <i class="fas fa-users"></i> Employees
+        </button>
+        <button class="tab-button" data-tab="management-panel">
+          <i class="fas fa-cogs"></i> Management
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Chart data from Django template
+    const dutyHoursData = {{ duty_hours_data|safe }};
+    const monthlyHoursData = {{ monthly_hours_data|safe }};
+
+    // Color palette for charts
+    const colors = [
+      '#3498db', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6',
+      '#1abc9c', '#34495e', '#e67e22', '#95a5a6', '#f1c40f'
+    ];
+
+    // Initialize Duty Hours Chart (Doughnut)
+    if (dutyHoursData && dutyHoursData.length > 0) {
+      const dutyCtx = document.getElementById('dutyHoursChart').getContext('2d');
+      new Chart(dutyCtx, {
+        type: 'doughnut',
+        data: {
+          labels: dutyHoursData.map(item => item.duty),
+          datasets: [{
+            data: dutyHoursData.map(item => item.hours),
+            backgroundColor: colors.slice(0, dutyHoursData.length),
+            borderWidth: 2,
+            borderColor: '#fff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                padding: 15,
+                font: {
+                  size: 11
+                }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const label = context.label || '';
+                  const value = context.parsed;
+                  const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                  const percentage = ((value / total) * 100).toFixed(1);
+                  return `${label}: ${value}h (${percentage}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Initialize Monthly Hours Chart (Line)
+    if (monthlyHoursData && Object.keys(monthlyHoursData).length > 0) {
+      const monthlyCtx = document.getElementById('monthlyHoursChart').getContext('2d');
+      
+      // Convert month-year keys to readable format
+      const months = Object.keys(monthlyHoursData).map(key => {
+        const [year, month] = key.split('-');
+        const date = new Date(year, month - 1);
+        return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+      });
+      
+      const hours = Object.values(monthlyHoursData);
+
+      new Chart(monthlyCtx, {
+        type: 'line',
+        data: {
+          labels: months,
+          datasets: [{
+            label: 'Total Hours',
+            data: hours,
+            borderColor: '#3498db',
+            backgroundColor: 'rgba(52, 152, 219, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#3498db',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 6,
+            pointHoverRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: 'rgba(0, 0, 0, 0.1)'
+              },
+              ticks: {
+                font: {
+                  size: 11
+                }
+              }
+            },
+            x: {
+              grid: {
+                display: false
+              },
+              ticks: {
+                font: {
+                  size: 11
+                }
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              titleColor: '#fff',
+              bodyColor: '#fff',
+              borderColor: '#3498db',
+              borderWidth: 1,
+              callbacks: {
+                label: function(context) {
+                  return `Hours: ${context.parsed.y}h`;
+                }
+              }
+            }
+          },
+          interaction: {
+            intersect: false,
+            mode: 'index'
+          }
+        }
+      });
+    }
+
+    // Mobile tab functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      const tabButtons = document.querySelectorAll('.tab-button');
+      
+      tabButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          const tabId = this.getAttribute('data-tab');
+          
+          // Hide all panels
+          document.querySelectorAll('.panel').forEach(panel => {
+            panel.classList.remove('active');
+          });
+          
+          // Show selected panel
+          document.getElementById(tabId).classList.add('active');
+          
+          // Update active tab button
+          tabButtons.forEach(btn => btn.classList.remove('active'));
+          this.classList.add('active');
+        });
+      });
+
+      // Employee search functionality
+      const employeeSearch = document.getElementById('employee-search');
+      if (employeeSearch) {
+        employeeSearch.addEventListener('input', function() {
+          const searchTerm = this.value.toLowerCase();
+          const employeeItems = document.querySelectorAll('.employee-item');
+          
+          employeeItems.forEach(item => {
+            const employeeName = item.querySelector('strong').textContent.toLowerCase();
+            const employeeId = item.querySelector('small').textContent.toLowerCase();
+            
+            if (employeeName.includes(searchTerm) || employeeId.includes(searchTerm)) {
+              item.style.display = 'flex';
+            } else {
+              item.style.display = 'none';
+            }
+          });
+        });
+      }
+    });
+  </script>
+</body>
+</html>
